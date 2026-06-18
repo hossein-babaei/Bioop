@@ -1,0 +1,210 @@
+﻿@model Order
+@inject Helpers.ILinkTools _linkTools
+
+@{
+    List<OrderDetail> cartItems = new List<OrderDetail>();
+    if (Model != null)
+    {
+        cartItems = Model.OrderDetails.ToList();
+    }
+    double ShippingPrice = (double)ViewData["ShippingPrice"];
+    double FreeShippingLimit = (double)ViewData["FreeShippingLimit"];
+}
+
+@if (Model == null || cartItems.Count == 0)
+{
+    <div>
+        <input id="b-count" type="hidden" value="0" />
+        <div class="item-box uk-margin-large-top uk-margin-large-bottom uk-padding">
+            <div class="uk-grid-medium uk-child-width-1-1 uk-flex-center uk-flex-middle uk-text-center" data-uk-grid data-uk-height-viewport="offset-top: true; offset-bottom: 13">
+                <div>
+                    <span id="box-icon">
+                        <span class="color-change-2x uk-display-inline-block"><img class="color-change-2x" src="/img/empty-cart.svg" alt="سبد خرید خالی" data-uk-svg /></span>
+                    </span>
+                </div>
+                <div>
+                    <h3 class="no-margin color-change-2x uk-text-bold">سبد خرید شما خالی است!</h3>
+                </div>
+                <div>
+                    <a asp-action="Index" asp-controller="Home" class="uk-button button-default uk-border-rounded xl">بازگشت به فروشگاه</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    var totalPrice = Model.OrderDetails.Sum(a => a.Price * a.Count);
+    var discount = totalPrice * (Model.OrderDetails.Sum(a => a.Price * a.Count * a.Discount) / totalPrice) / 100;
+
+    <div>
+        <input id="b-count" type="hidden" value="@Model.OrderDetails.Sum(a => a.Count)" />
+        <div id="basket" class="uk-margin-large-top uk-margin-large-bottom uk-child-width-1-1 uk-light" data-uk-grid>
+            <div>
+                <div class="item-box uk-box-shadow-small uk-overflow-auto">
+                    <table id="basket-tb" class="uk-table uk-table-divider uk-table-middle">
+                        <thead>
+                            <tr>
+                                <th>کالا</th>
+                                <th>مشخصات</th>
+                                <th>قیمت واحد</th>
+                                <th width="50">تعداد</th>
+                                <th>تخفیف</th>
+                                <th>قیمت کل</th>
+                                <th class="uk-table-shrink">حذف</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.OrderDetails)
+                            {
+                                string titleLink = _linkTools.EncodePersianLink(item.Product.Title);
+                                <tr class="lg">
+                                    <td class="uk-table-link uk-text-right">
+                                        <a asp-action="Product" asp-controller="Home" asp-route-id="@item.ProductId" asp-route-title="@titleLink" target="_blank">
+                                            <img class="uk-preserve-width" src="~/img/product/@item.ProductId/sm-@item.Product.Picture" width="60" alt="@item.Product.Title">
+                                            <h5 class="uk-display-inline-block uk-margin-remove-vertical uk-margin-small-right dana-en">@item.Product.Title</h5>
+                                        </a>
+                                    </td>
+                                    <td class="sm">
+                                        رنگ @item.Color<br />سایز @item.Size
+                                    </td>
+                                    <td class="uk-text-bold">
+                                        <span>@item.Price.ToString("N0")</span>
+                                        <span class="xs">تومان</span>
+                                    </td>
+                                    <td>
+                                        <select class="uk-border-rounded" onchange="action(1, this, '@Model.Id', '@item.Id')">
+                                            @for (int i = 1; i <= item.Product.BasketLimit; i++)
+                                            {
+                                                <!option value="@i" @if (item.Count.Equals(i)) { <text> selected="selected" </text> }>@i</!option>
+                                            }
+                                        </select>
+                                    </td>
+                                    <td class="uk-text-bold uk-text-success">
+                                        <span>@item.Discount</span>
+                                        <span class="xs">درصد</span>
+                                    </td>
+                                    <td class="uk-text-bold">
+                                        <span>@(((item.Price * item.Count) - (item.Price * item.Count * item.Discount / 100)).ToString("N0"))</span>
+                                        <span class="xs">تومان</span>
+                                    </td>
+                                    <td>
+                                        <span data-uk-icon="trash" class="pointer" onclick="action(0, this, '@Model.Id', '@item.Id')"></span>
+                                    </td>
+                                </tr>
+                            }
+                            <tr>
+                                <td colspan="4" class="uk-text-bold lg uk-text-left">جمع کل این سبد <span class="sm">(با تخفیف)</span>:</td>
+                                <td class="uk-text-bold uk-text-primary">
+                                    <span class="xl">@((totalPrice - discount).ToString("N0"))</span>
+                                    <span class="sm">تومان</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div>
+                <div class="item-box uk-padding-small uk-box-shadow-small">
+                    <div class="uk-grid-medium uk-grid-divider uk-child-width-1-1 uk-child-width-1-2@m uk-grid-match" data-uk-grid>
+                        <div class="uk-overflow-auto">
+                            <table class="uk-table uk-table-middle uk-table-small lg">
+                                <tr>
+                                    <td>مبلغ کل خرید:</td>
+                                    <td class="uk-text-left">
+                                        <span class="samim uk-text-bold xl">@totalPrice.ToString("N0")</span>
+                                        تومان
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>هزینه ارسال:</td>
+                                    <td class="uk-text-left">
+                                        <span class="uk-text-bold xl">@Model.PostPrice.Value.ToString("N0")</span>
+                                        تومان
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>میزان تخفیف:</td>
+                                    <td class="uk-text-left uk-text-success">
+                                        <span class="uk-text-bold xl">@discount.ToString("N0")</span>
+                                        تومان
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>قابل پرداخت:</td>
+                                    <td class="uk-text-left uk-text-primary">
+                                        <span class="uk-text-bold xl">@(((totalPrice - discount) + Model.PostPrice.Value).ToString("N0"))</span>
+                                        تومان
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div>
+                            <div class="uk-grid-medium uk-child-width-1-1 uk-text-center" data-uk-grid>
+                                <div>
+                                    <img id="free-shipping-icon" width="70" src="/img/free-shipping.svg" alt="ارسال رایگان" data-uk-svg />
+                                </div>
+                                <div>
+                                    <div class="uk-grid-small uk-child-width-1-1 uk-flex-center" data-uk-grid>
+                                        <div>
+                                            @if (totalPrice - discount < FreeShippingLimit)
+                                            {
+                                                <h5>@((FreeShippingLimit - (totalPrice + Model.PostPrice.Value - discount)).ToString("N0")) تومان تا ارسال رایگان</h5>
+                                            }
+                                            else
+                                            {
+                                                <h5>هزینه ارسال برای خرید شما رایگان است.</h5>
+                                            }
+                                        </div>
+                                        <div class="uk-width-4-5@m">
+                                            <div id="free-shipping-slider" data-max="@FreeShippingLimit.ToString("N0")">
+                                                @if (totalPrice - discount < FreeShippingLimit)
+                                                {
+                                                    var w = ((totalPrice + Model.PostPrice.Value - discount) / FreeShippingLimit) * 100;
+                                                    string width = $"{w}%";
+
+                                                    <div data-price="@((totalPrice + Model.PostPrice.Value - discount).ToString("N0"))" style="width:@width"></div>
+                                                }
+                                                else
+                                                {
+
+                                                    <div data-price="" class="uk-width-1-1"></div>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h5>
+                                        افزودن کالا‌ها به سبد خرید به معنای رزرو کالا برای شما نیست.<br />برای ثبت سفارش لازم است مراحل بعدی خرید را نیز تکمیل و سبد را پرداخت نمائید.
+                                    </h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <div class="item-box uk-padding-small uk-box-shadow-small">
+                    <div class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+                        <div class="uk-width-auto@m uk-text-center">
+                            <a class="uk-button button-secondary uk-border-rounded" asp-action="Index" asp-controller="Home">بازگشت و ادامه خرید</a>
+                        </div>
+                        <div class="uk-width-expand@m">
+                        </div>
+                        <div class="uk-width-auto@m uk-text-center">
+                            @if (User.Identity.IsAuthenticated)
+                            {
+                                <a asp-action="Shipping" asp-controller="Home" class="uk-button button-default uk-border-rounded">تأیید و نهایی سازی</a>
+                            }
+                            else
+                            {
+                                <a asp-action="Login" asp-controller="Profile" asp-route-returnUrl="/cart/shipping" class="uk-button button-default uk-border-rounded">تأیید و نهایی سازی</a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,81 @@
+﻿<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    @RenderSection("Meta", required: true)
+    <partial name="_Favicon" />
+    <environment include="Development">
+        <link href="~/lib/uikit/css/uikit-rtl.css" rel="stylesheet" />
+        <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+        <script src="~/lib/uikit/js/uikit-core.js"></script>
+    </environment>
+    <environment exclude="Development">
+        <link href="~/lib/uikit/css/uikit-rtl.min.css" rel="stylesheet" />
+        <link rel="stylesheet" href="~/css/site.min.css" asp-append-version="true" />
+        <script src="~/lib/uikit/js/uikit-core.min.js"></script>
+    </environment>
+    @RenderSection("Links", required: false)
+</head>
+<body>
+    @await Component.InvokeAsync("MainLayout", new { section = "PromoBanner" })
+    <div data-uk-sticky="top: 0;" class="uk-sticky uk-light">
+        <nav class="uk-navbar-container uk-container uk-container-expand uk-navbar" data-uk-navbar="align:right">
+
+            <div class="uk-navbar-right">
+                <button class="uk-navbar-toggle" data-uk-toggle="#menu" data-uk-navbar-toggle-icon></button>
+
+                <partial name="_LoginPartial" />
+
+                <a class="uk-navbar-item uk-position-relative" asp-action="Cart" asp-controller="Home" title="سبد خرید">
+                    <span class="pointer" data-uk-icon="icon: cart; ratio: 1.35"></span>
+                    @await Component.InvokeAsync("MainLayout", new { section = "Basket" })
+                </a>
+            </div>
+
+            <div class="uk-navbar-left">
+                <div class="uk-navbar-left">
+                    <a class="uk-navbar-item uk-logo" asp-action="Index" asp-controller="Home">
+                        <img src="~/img/logo.png" alt="فروشگاه اینترنتی لباس و پوشاک بیوپ" />
+                    </a>
+                </div>
+            </div>
+
+        </nav>
+    </div>
+    <main>
+        @RenderBody()
+    </main>
+
+    <footer>
+        <a id="to-top" href="body" data-uk-scroll>
+            <span data-uk-icon="icon: chevron-up; ratio: 1.5"></span>
+        </a>
+        <div class="uk-container">
+            <div class="uk-grid-medium uk-child-width-1-1 uk-child-width-1-2@m" data-uk-grid>
+                @await Component.InvokeAsync("MainLayout", new { section = "Footer" })
+                <div></div>
+            </div>
+        </div>
+        <div class="bottom">
+            <h6 class="uk-text-center uk-margin-remove uk-light">کد نویسی و بهینه سازی وب سایت توسط <a href="https://parsmvc.ir" target="_blank" title="پارس ام وی سی"><img id="parsmvc-logo" src="~/img/parsmvc-white.png" alt="parsmvc" /></a></h6>
+        </div>
+    </footer>
+
+    <div id="menu" class="uk-modal-full" data-uk-modal>
+        @await Component.InvokeAsync("MainLayout", new { section = "MainMenu" })
+    </div>
+
+    <script src="~/lib/jquery/jquery.min.js"></script>
+    @RenderSection("Scripts", required: false)
+    <script src="~/lib/uikit/js/uikit-icons.min.js"></script>
+    <script src="~/lib/uikit/js/components/notification.min.js"></script>
+    @if (TempData["msg"] != null)
+    {
+        string msg = (string)TempData["msg"];
+        string[] m = msg.Split('|');
+        <script>UIkit.notification({ message: '@m[0]', status: '@m[1]', pos: 'bottom-center', timeout: 15000 });</script>
+    }
+    <partial name="_Preloader" />
+</body>
+</html>

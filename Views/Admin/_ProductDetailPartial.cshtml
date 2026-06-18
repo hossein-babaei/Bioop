@@ -1,0 +1,46 @@
+﻿@model CreateSpecialOfferDetailVM
+@{
+    string specialOfferId = ViewData["specialOfferId"].ToString();
+    var product = (Product)ViewData["product"];
+}
+<div id="form-modal" uk-modal="bg-close: false">
+    <div class="uk-modal-dialog">
+        <div class="uk-modal-header uk-light">
+            <h2 class="uk-modal-title">افزودن محصول به صف شگفت انگیز</h2>
+        </div>
+        <div class="uk-modal-body">
+            <div class="uk-grid-divider uk-child-width-auto uk-text-center uk-flex uk-flex-center" uk-grid>
+                <div>
+                    <img class="uk-box-shadow-small uk-border-rounded" src="~/img/product/@product.Id/sm-@product.Picture" />
+                </div>
+                <div>
+                    <p class="uk-text-bold uk-text-secondary uk-margin-bottom-small sm">عنوان محصول</p>
+                    <span class="md">@product.Title</span>
+                </div>
+                <div>
+                    <p class="uk-text-bold uk-text-secondary uk-margin-bottom-small sm">قیمت فروش</p>
+                    <span class="md">@product.Price.ToString("N0")</span>
+                </div>
+                <div>
+                    <p class="uk-text-bold uk-text-secondary uk-margin-bottom-small sm">توضیحات محصول</p>
+                    <span class="sm">@product.Subtitle</span>
+                </div>
+            </div>
+            <hr />
+            <form asp-action="SpecialOfferDetail" method="post" id="inv-form">
+                <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
+                <input type="hidden" asp-for="SpecialOfferQueueId" value="@specialOfferId" />
+                <input type="hidden" asp-for="ProductId" value="@product.Id" />
+                <div>
+                    <label asp-for="Discount" class="uk-form-label"></label>
+                    <input asp-for="Discount" dir="ltr" type="number" min="0" max="100" step="1" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="Discount" class="uk-text-danger"></span>
+                </div>
+            </form>
+        </div>
+        <div class="uk-modal-footer uk-text-center">
+            <button class="uk-button uk-button-primary" type="button" onclick="$('#inv-form').submit()">افزودن به صف</button>
+            <button class="uk-button uk-button-danger uk-modal-close" type="button">انصراف</button>
+        </div>
+    </div>
+</div>

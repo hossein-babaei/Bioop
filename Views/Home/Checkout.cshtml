@@ -1,0 +1,202 @@
+﻿@model Order
+@inject Helpers.ILinkTools _linkTools
+
+@{
+    ViewData["Panel"] = true;
+    ViewData["Title"] = "بازبینی سفارش";
+    var portals = (List<PaymentPortal>)ViewData["Portals"];
+    var totalPrice = Model.OrderDetails.Sum(a => a.Price * a.Count);
+    var discount = totalPrice * (Model.OrderDetails.Sum(a => a.Price * a.Count * a.Discount) / totalPrice) / 100;
+}
+@section Meta{
+    <title>بازبینی سفارش</title>
+    <meta name="robots" content="nofollow,noindex" />
+}
+<form id="checkout" asp-action="Payment" method="post" class="uk-container">
+    <div class="uk-grid-medium uk-grid-match uk-child-width-1-1 uk-child-width-1-2@m uk-margin-large-top uk-margin-large-bottom uk-light" data-uk-grid>
+        <div class="uk-width-1-1">
+            <div class="item-box uk-box-shadow-small uk-overflow-auto">
+                <table id="basket-tb" class="uk-table uk-table-divider uk-table-middle">
+                    <thead>
+                        <tr>
+                            <th>کالا</th>
+                            <th>مشخصات</th>
+                            <th>قیمت واحد</th>
+                            <th width="50">تعداد</th>
+                            <th>تخفیف</th>
+                            <th>قیمت کل</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.OrderDetails)
+                        {
+                            string titleLink = _linkTools.EncodePersianLink(item.Product.Title);
+                            <tr class="lg">
+                                <td class="uk-table-link uk-text-right">
+                                    <a asp-action="Product" asp-controller="Home" asp-route-id="@item.ProductId" asp-route-title="@titleLink" target="_blank">
+                                        <img class="uk-preserve-width" src="~/img/product/@item.ProductId/sm-@item.Product.Picture" width="60" alt="@item.Product.Title">
+                                        <h5 class="uk-display-inline-block uk-margin-remove-vertical uk-margin-small-right dana-en">@item.Product.Title</h5>
+                                    </a>
+                                </td>
+                                <td class="sm">
+                                    رنگ @item.Color<br />سایز @item.Size
+                                </td>
+                                <td class="uk-text-bold">
+                                    <span>@item.Price.ToString("N0")</span>
+                                    <span class="xs">تومان</span>
+                                </td>
+                                <td>
+                                    @item.Count
+                                </td>
+                                <td class="uk-text-bold uk-text-success">
+                                    <span>@item.Discount</span>
+                                    <span class="xs">درصد</span>
+                                </td>
+                                <td class="uk-text-bold">
+                                    <span>@(((item.Price * item.Count) - (item.Price * item.Count * item.Discount / 100)).ToString("N0"))</span>
+                                    <span class="xs">تومان</span>
+                                </td>
+                            </tr>
+                        }
+                        <tr>
+                            <td colspan="4" class="uk-text-bold lg uk-text-left">جمع کل این سبد <span class="sm">(با تخفیف)</span>:</td>
+                            <td class="uk-text-bold uk-text-primary">
+                                <span class="xl">@((totalPrice - discount).ToString("N0"))</span>
+                                <span class="sm">تومان</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div>
+            <div class="item-box uk-padding">
+                <div class="head">
+                    <h4 class="orange-color uk-text-center">خلاصه مالی</h4>
+                </div>
+                <div class="body uk-position-relative">
+                    <div class="uk-grid-small uk-child-width-1-2 uk-grid-match uk-flex-middle lg" data-uk-grid>
+                        <div>
+                            <div>مبلغ این سفارش:</div>
+                        </div>
+                        <div class="uk-text-left">
+                            <div>
+                                <span id="price" class="uk-text-bold xl">@totalPrice.ToString("N0")</span>
+                                <span>تومان</span>
+                            </div>
+                        </div>
+                        <div>
+                            <div>هزینه بسته بندی و ارسال:</div>
+                        </div>
+                        <div class="uk-text-left">
+                            <div class="uk-text-muted">
+                                @if (Model.PostPrice.Value == 0)
+                                {
+                                    <span id="post-price" class="uk-text-bold xl">رایگان</span>
+                                }
+                                else
+                                {
+                                    <span id="post-price" class="uk-text-bold xl">@Model.PostPrice.Value.ToString("N0")</span>
+                                    <span>تومان</span>
+                                }
+                            </div>
+                        </div>
+                        <div>
+                            <div>جمع تخفیف:</div>
+                        </div>
+                        <div class="uk-text-left">
+                            <div>
+                                <span class="uk-text-bold xl">@discount.ToString("N0")</span>
+                                <span>تومان</span>
+                            </div>
+                        </div>
+                        <div class="uk-width-1-1">
+                            <hr class="no-margin" />
+                        </div>
+                        <div>
+                            <div>قابل پرداخت:</div>
+                        </div>
+                        <div class="uk-text-left">
+                            <div class="uk-text-primary">
+                                <span id="total-price" class="uk-text-bold xl">@((totalPrice + Model.PostPrice.Value - discount).ToString("N0"))</span>
+                                <span>تومان</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div class="item-box uk-padding">
+                <div class="head">
+                    <h4 class="orange-color uk-text-center">مشخصات تحویل گیرنده</h4>
+                </div>
+                <div class="body uk-position-relative">
+                    <div class="uk-grid-small uk-child-width-1-2 uk-grid-match uk-flex-middle lg" data-uk-grid>
+                        <div>
+                            <div>نام و نام خانوادگی:</div>
+                        </div>
+                        <div class="uk-text-left">
+                            <div>@Model.ReceiverName</div>
+                        </div>
+                        <div>
+                            <div>شماره تلفن ضروری:</div>
+                        </div>
+                        <div class="uk-text-left">
+                            <div>@Model.PhoneNumber</div>
+                        </div>
+                        <div>
+                            <div>کد پستی:</div>
+                        </div>
+                        <div class="uk-text-left">
+                            <div>@Model.PostalCode</div>
+                        </div>
+                        <div class="uk-width-1-1">
+                            <hr class="no-margin" />
+                        </div>
+                        <div class="uk-width-1-1">
+                            <p class="uk-margin-small">استان: <span class="uk-text-primary uk-text-bold">@Model.State</span> &ensp; شهر: <span class="uk-text-primary uk-text-bold">@Model.City</span> <br /> آدرس پستی:&ensp;<span class="md">@Model.Address</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="uk-width-1-1">
+            <div class="item-box uk-padding">
+                <div class="head">
+                    <h4 class="orange-color uk-text-center">عملیات پرداخت</h4>
+                </div>
+                <div id="payment-section" class="body uk-position-relative">
+                    <div class="uk-grid-medium uk-child-width-1-1" uk-grid>
+                        <div>
+                            <h4 class="uk-text-center">درگاه پرداخت مورد نظر خود را انتخاب نمائید</h4>
+                            <fieldset class="uk-fieldset">
+                                <div class="uk-width-1-1 uk-flex uk-flex-center uk-grid-collapse" data-uk-grid>
+                                    @foreach (var item in portals)
+                                    {
+                                        <div class="uk-width-1-1 uk-text-center uk-margin-top">
+                                            <div class="uk-width-auto uk-margin">
+                                                <div class="uk-width-1-1">
+                                                    <img src="~/img/portal/@item.Picture" alt="@item.Title" title="@item.Title" width="100" class="uk-border-rounded" />
+                                                </div>
+                                                <div class="uk-width-1-1 uk-margin-small-top">
+                                                    <input class="uk-radio" type="radio" name="portal" value="@item.Id" @if (Model.PaymentPortalId.Equals(item.Id)) { <text> checked="checked" </text> } />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </fieldset>
+                        </div>
+                        <div class="uk-width-1-1 uk-flex uk-flex-center uk-margin-bottom">
+                            <button type="submit" onclick="$('#preloader').fadeIn()" class="uk-button button-default uk-border-rounded uk-width-auto">
+                                <i class="uk-margin-small-left" data-uk-icon="credit-card"></i>
+                                <span>پرداخت و تکمیل سفارش</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

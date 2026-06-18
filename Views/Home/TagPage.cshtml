@@ -1,0 +1,83 @@
+﻿@using X.PagedList
+@using X.PagedList.Mvc.Core
+@inject Helpers.ILinkTools _linkTools
+
+@{
+    var tagInfo = (Tag)ViewData["TagDetail"];
+    var data = ViewBag.data as IPagedList<ProductListDetailVM>;
+}
+@section Links{
+    <link href="~/css/pagedlist.min.css" rel="stylesheet" />
+}
+@section Meta{
+    <title>@ViewBag.name</title>
+    <meta name="description" content="@ViewBag.name - @ViewBag.key" />
+    <link rel="canonical" src="https://bioop.ir/catalog/@tagInfo.UniqueName" />
+}
+<div id="tag-header" class="uk-cover-container">
+    <canvas width="1400" height="600"></canvas>
+    <img src="/img/tag/@tagInfo.Picture" alt="@tagInfo.Name" data-uk-cover tabindex="0" />
+</div>
+<div id="tag-page" class="uk-container uk-container-small">
+    <div class="uk-grid-medium uk-child-width-1-1 uk-margin-medium-top uk-margin-medium-bottom" data-uk-grid>
+        @foreach (var item in data)
+        {
+            string titleLink = _linkTools.EncodePersianLink(item.Title);
+
+            <div>
+                <div class="item-box uk-cover-container">
+
+                    <img class="prd-bg" src="https://bioop.ir/img/product/@item.Id/@item.Picture" alt="@item.Title" data-uk-cover tabindex="0" />
+
+                    <div class="uk-padding">
+                        <div class="uk-grid-small uk-flex-bottom" data-uk-grid>
+
+                            <div class="uk-width-expand">
+                                <div class="">
+                                    <div class="tag-prd-title uk-light uk-flex uk-flex-middle">
+                                        <h3 class="uk-text-truncate">@item.Title</h3>
+                                        <h4 class="uk-h5 uk-visible@m">@item.Subtitle</h4>
+                                        @if (item.AvailabilityStatus)
+                                        {
+                                            if (item.Discount > 0)
+                                            {
+                                                <span class="sm uk-text-bold line-through price-muted">@item.Price.ToString("N0")</span>
+                                                <span class="off-badge uk-border-pill">@item.Discount%</span>
+
+                                                <span class="md uk-text-bold off-price uk-display-block uk-margin-small-top">@((item.Price - (item.Price * item.Discount / 100)).ToString("N0")) تومـان</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="md uk-text-bold">@item.Price.ToString("N0") تومان</span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="not-available uk-border-pill color-change-2x">اتمام موجودی</span>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="uk-width-auto">
+                                <div class="uk-text-center">
+                                    <a class="uk-button button-default uk-border-rounded" asp-action="Product" asp-controller="Home" asp-route-id="@item.Id" asp-route-title="@titleLink">خرید</a>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        }
+        @if (data.PageCount > 1)
+        {
+            <div>
+                <div class="uk-text-center" dir="ltr">
+                    @Html.PagedListPager(data, page => Url.Action("TagPage", new { key = ViewBag.key, p = page }))
+                </div>
+            </div>
+        }
+    </div>
+</div>

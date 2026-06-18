@@ -1,0 +1,72 @@
+﻿@model ContactUs
+@using reCAPTCHA.AspNetCore
+@using reCAPTCHA.AspNetCore.Versions
+@using Microsoft.Extensions.Options
+@inject IOptions<RecaptchaSettings> RecaptchaSettings
+
+@{
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    var config = (ContactUsVM)ViewData["Config"];
+}
+@section Meta{
+    <title>@config.Title</title>
+    <link rel="canonical" src="https://bioop.ir/contact" />
+    <meta name="description" content="@config.MetaDesc" />
+}
+
+<div class="orange-box">
+    <form method="post" asp-action="Register" class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+        <div><h1 class="uk-h3 uk-text-bold uk-text-center uk-light">هر گونه سؤالی داشته باشید، صمیمانه پاسخگو هستیم.</h1></div>
+        <div>
+            <div class="item-box">
+                <span class="yekan-en">@config.Phone</span>
+                <i class="fas fa-phone-alt"></i>
+            </div>
+        </div>
+        <div>
+            <div class="item-box">
+                <span class="yekan-en">@config.Email</span>
+                <i class="fas fa-envelope"></i>
+            </div>
+        </div>
+        <div><hr /></div>
+        <div class="uk-width-1-2@m">
+            <div class="hb-input">
+                <input asp-for="Email" dir="ltr" class="uk-border-rounded" placeholder="@Html.DisplayNameFor(a => a.Email)" />
+                <i><span class="fas fa-pencil-alt"></span></i>
+            </div>
+            <span asp-validation-for="Email"></span>
+        </div>
+        <div class="uk-width-1-2@m">
+            <div class="hb-input">
+                <input asp-for="PhoneNumber" dir="ltr" class="uk-border-rounded" placeholder="@Html.DisplayNameFor(a => a.PhoneNumber)" />
+                <i><span class="fas fa-mobile-alt"></span></i>
+            </div>
+            <span asp-validation-for="PhoneNumber"></span>
+        </div>
+        <div>
+            <div class="hb-input">
+                <input asp-for="FullName" class="uk-border-rounded" placeholder="@Html.DisplayNameFor(a => a.FullName)" />
+                <i><span class="fas fa-pencil-alt"></span></i>
+            </div>
+            <span asp-validation-for="FullName"></span>
+        </div>
+        <div>
+            <div class="hb-input">
+                <input asp-for="Subject" class="uk-border-rounded" placeholder="@Html.DisplayNameFor(a => a.Subject)" />
+                <i><span class="fas fa-pencil-alt"></span></i>
+            </div>
+            <span asp-validation-for="Subject"></span>
+        </div>
+        <div>
+            <textarea asp-for="Message" class="uk-border-rounded uk-textarea" rows="3" placeholder="@Html.DisplayNameFor(a => a.Message)"></textarea>
+            <span asp-validation-for="Message"></span>
+        </div>
+        <div>
+            <div class="uk-text-center">
+                <button class="uk-button uk-button-default uk-border-rounded">ارسال پیغام</button>
+            </div>
+        </div>
+        @(Html.Recaptcha<RecaptchaV3HiddenInput>(RecaptchaSettings?.Value, new RecaptchaV3HiddenInput { Language = "fa", Settings = RecaptchaSettings?.Value }))
+    </form>
+</div>

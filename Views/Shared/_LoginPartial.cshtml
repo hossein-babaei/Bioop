@@ -1,0 +1,34 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+@if (SignInManager.IsSignedIn(User))
+{
+    <div class="uk-navbar-item uk-position-relative" title="شما آنلاین هستید">
+        <form id="logout-form" asp-action="Logout" asp-controller="Profile"></form>
+        <span id="online-status" class="uk-text-bold"></span>
+        <span class="pointer" data-uk-icon="icon: user; ratio: 1.3"></span>
+        <div data-uk-dropdown="animation: uk-animation-slide-top-small; duration: 400; delay-hide: 400; pos: bottom-center; mode: click; offset: 25">
+            <ul class="uk-nav uk-dropdown-nav">
+                @if (User.IsInRole("Admin"))
+                {
+                    <li><a asp-action="Index" asp-controller="Admin">مدیریت</a></li>
+                }
+                <li><a asp-action="Index" asp-controller="Profile">پروفایل کاربری</a></li>
+                <li><a onclick="$('#logout-form').submit()">خروج</a></li>
+            </ul>
+        </div>
+    </div>
+}
+else
+{
+    <div class="uk-navbar-item" title="ورود / عضویت">
+        <span class="pointer" data-uk-icon="icon: user; ratio: 1.3"></span>
+        <div data-uk-dropdown="animation: uk-animation-slide-top-small; duration: 400; delay-hide: 400; pos: bottom-center; mode: click; offset: 25">
+            <ul class="uk-nav uk-dropdown-nav">
+                <li><a asp-action="Login" asp-controller="Profile">ورود</a></li>
+                <li><a asp-action="Register" asp-controller="Profile">عضویت</a></li>
+            </ul>
+        </div>
+    </div>
+}

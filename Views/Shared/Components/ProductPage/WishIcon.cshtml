@@ -1,0 +1,13 @@
+﻿@{
+    bool wish = (bool)ViewData["wishItem"];
+    int productId = (int)ViewData["productId"];
+    if (wish)
+    {
+
+        <a asp-action="Wishlist" asp-controller="Profile" target="_blank" class="uk-button button-default button-small uk-border-rounded black-color" data-uk-icon="icon: heart; ratio:1.2"></a>
+    }
+    else
+    {
+        <button class="uk-button button-default button-small uk-border-rounded" type="button" uk-icon="icon: heart; ratio:1.2" onclick="addToWish(@productId, this)"></button>
+    }
+}

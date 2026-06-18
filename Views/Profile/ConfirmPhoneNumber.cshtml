@@ -1,0 +1,97 @@
+﻿@model ConfirmPhoneNumberVM
+
+@{
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    string phoneNumber = "";
+    if (ViewData["PhoneNumber"] != null)
+    {
+        phoneNumber = (string)ViewData["PhoneNumber"];
+    }
+}
+@section Meta{
+    <title>اعتبار سنجی شماره تلفن همراه</title>
+    <meta name="robots" content="noindex,nofollow" />
+}
+@section Scripts{
+    <script src="~/lib/countdown/jquery.countdown.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            var d = new Date().getTime() + (5 * 60 * 1000);
+            $('#clock > span').countdown(d).on('update.countdown', function (event) {
+                var format = '%M:%S';
+                if (event.offset.totalDays > 0) {
+                    format = '%-d day%!d ' + format;
+                }
+                if (event.offset.weeks > 0) {
+                    format = '%-w week%!w ' + format;
+                }
+                $(this).html(event.strftime(format));
+            }).on('finish.countdown', function (event) {
+                $(this).parent().html('<button class="uk-button uk-button-link" onclick="sendNewCode()">ارسال مجدد کد فعالسازی</button>')
+            });
+        });
+        function sendNewCode() {
+            var mobile = '@phoneNumber';
+            $('#preloader').fadeIn();
+            $.post('@Url.Action("SendNewCode", "Profile")', {'mobile': mobile }, function (r) {
+                if (r == true) {
+                    $('#clock').html('<span></span>')
+                    //countdown
+                    var d = new Date().getTime() + (5 * 60 * 1000);
+                    $('#clock > span').countdown(d).on('update.countdown', function (event) {
+                        var format = '%M:%S';
+                        if (event.offset.totalDays > 0) {
+                            format = '%-d day%!d ' + format;
+                        }
+                        if (event.offset.weeks > 0) {
+                            format = '%-w week%!w ' + format;
+                        }
+                        $(this).html(event.strftime(format));
+                    }).on('finish.countdown', function (event) {
+                        $(this).parent().html('<button class="uk-button uk-button-link" onclick="sendNewCode()">ارسال مجدد کد فعالسازی</button>')
+                    });
+                } else {
+                    alert('لطفا دوباره درخواست دهید.');
+                }
+            }, 'json').then(function () {
+                $('#preloader').fadeOut();
+            })
+        }
+    </script>
+}
+
+<div class="orange-box">
+    @if (TempData["Code"] != null)
+    {
+        <h1>@TempData["Code"].ToString()</h1>
+    }
+    <form method="post" asp-action="ConfirmPhoneNumber" class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+        <div><h1 class="uk-h3 uk-text-bold uk-text-center uk-light">اعتبار سنجی شماره تلفن همراه</h1></div>
+        <div>
+            <div>
+                <input type="hidden" asp-for="PhoneNumber" value="@phoneNumber" />
+
+                <div class="hb-input">
+                    <input asp-for="Code" dir="ltr" maxlength="6" class="uk-border-rounded" placeholder="@Html.DisplayNameFor(a => a.Code)" />
+                    <i><span class="fas fa-unlock-alt"></span></i>
+                </div>
+                <span asp-validation-for="Code"></span>
+            </div>
+        </div>
+        <div>
+            <div class="uk-text-center">
+                <button class="uk-button uk-button-default uk-border-rounded">تایید و مرحله بعدی</button>
+            </div>
+        </div>
+        <div><hr /></div>
+        <div>
+            <div class="uk-grid-small uk-child-width-1-1 uk-light" data-uk-grid>
+                <div class="uk-text-center uk-text-bold">
+                    <span id="clock"><span></span></span>
+                </div>
+                <div><p class="uk-text-light sm">تا لحظاتی دیگر به شماره تلفن همراه شما یک کد 6 رقمی از طرف ما ارسال خواهد شد.</p></div>
+                <div><p class="uk-text-light sm">لطفا آن را در قسمت مشخص شده وارد و سپس دکمه تایید و مرحله بعدی را کلیک نمائید.</p></div>
+            </div>
+        </div>
+    </form>
+</div>

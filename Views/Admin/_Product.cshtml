@@ -1,0 +1,77 @@
+﻿@model Product
+@using X.PagedList
+@using X.PagedList.Mvc.Core
+
+@{
+    var data = ViewBag.data as IPagedList<Product>;
+}
+@if (data.Any())
+{
+    <div class="uk-overflow-auto">
+        <table class="uk-table uk-table-hover uk-table-divider uk-table-small uk-table-middle">
+            <thead>
+                <tr>
+                    <th>تصویر</th>
+                    <th>@Html.DisplayNameFor(model => model.Id)</th>
+                    <th>@Html.DisplayNameFor(model => model.Title)</th>
+                    <th>@Html.DisplayNameFor(model => model.Price)</th>
+                    <th>@Html.DisplayNameFor(model => model.ViewCount)</th>
+                    <th>@Html.DisplayNameFor(model => model.Discount)</th>
+                    <th width="50">عملیات</th>
+                    <th width="50">ویرایش</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in data)
+                {
+                    <tr class="uk-text-center">
+                        <td>
+                            @if (string.IsNullOrEmpty(item.Picture))
+                            {
+                                <span class="uk-text-danger">ندارد</span>
+                            }
+                            else
+                            {
+                                <img class="uk-border-rounded uk-box-shadow-small" width="50" src="~/img/product/@item.Id/sm-@item.Picture" />
+                            }
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Id)
+                        </td>
+                        <td class="uk-table-link">
+                            <a asp-action="Product" asp-controller="Home" asp-route-id="@item.Id" target="_blank"><span>@Html.DisplayFor(modelItem => item.Title)</span><br /><span class="xs uk-text-muted">@Html.DisplayFor(modelItem => item.Subtitle)</span></a>
+                        </td>
+                        <td>
+                            @item.Price.ToString("N0")
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.ViewCount)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Discount)
+                        </td>
+                        <td><button class="uk-button uk-button-primary uk-button-small" onclick="opration(@item.Id, '@item.Title')"><i class="fas fa-list-ul"></i></button></td>
+                        <td><a asp-action="EditProduct" asp-controller="Admin" asp-route-id="@item.Id" class="uk-button uk-button-primary uk-button-small"><i class="far fa-edit"></i></a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (data.PageCount > 1)
+    {
+        <div class="uk-text-center uk-width-1-1 uk-margin-top" dir="ltr">
+            @Html.PagedListPager(data, page => Url.Action("Product", new { pageNumber = page, param = ViewBag.param, filterBy = ViewBag.filterBy, param1 = ViewBag.param1, param2 = ViewBag.param2 }), X.PagedList.Mvc.Core.Common.PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "POST", UpdateTargetId = "append", LoadingElementId = "preloader", OnSuccess = "goUp" }))
+        </div>
+    }
+}
+else
+{
+    <div class="uk-margin-medium-top uk-margin-medium-bottom">
+        <div class="uk-grid-large uk-text-center uk-child-width-1-1" uk-grid>
+            <div><i class="fas fa-4x fa-exclamation-triangle uk-text-danger"></i></div>
+            <div>
+                <h2>نتیجه ای یافت نشد.</h2>
+            </div>
+        </div>
+    </div>
+}

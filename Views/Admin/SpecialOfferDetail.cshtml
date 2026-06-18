@@ -1,0 +1,147 @@
+﻿@model SpecialOfferQueue
+
+@{
+    ViewData["pageId"] = 8;
+    ViewData["Title"] = "جزئیات";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    int i = 1;
+}
+@section Scripts{
+    <script src="~/lib/jquery-unobtrusive-ajax/jquery.unobtrusive-ajax.min.js"></script>
+    <script>
+        var specialOfferId = '@Model.Id';
+        function getProducts() {
+            preloader();
+            $.get('@Url.Action("GetProductListPartial")', {}, function (r) {
+                $('#product-modal #append').html(r);
+            }, 'html').then(function () {
+                preloader();
+                UIkit.modal('#product-modal').show();
+            })
+        }
+        function find() {
+            preloader();
+            var key = $('#search-term').val();
+            $.get('@Url.Action("GetProductListPartial", "Admin")', { 'keyword': key, 'specialOfferId': specialOfferId }, function (r) {
+                $('#product-modal #append').html(r);
+            }, 'html').then(function () {
+                preloader();
+            });
+        }
+        function reset() {
+            $('#search-term').val('');
+            find();
+        }
+        function showForm(id) {
+            preloader();
+            $.get('@Url.Action("GetProductDetailPartial", "Admin")', { 'id': id, 'specialOfferId': specialOfferId }, function (r) {
+                $('#product-form').html(r);
+            }, 'html').then(function () {
+                preloader();
+                parseValidator('#inv-form');
+                UIkit.modal('#form-modal').show();
+            });
+        }
+        function edit(id) {
+            preloader();
+            $.get('@Url.Action("EditSpecialOfferDetail")', { 'id': id }, function (r) {
+                $('#edit-modal').html(r);
+            }, 'html').then(function () {
+                parseValidator('#edit-modal form');
+                preloader();
+                UIkit.modal('#edit-modal').show();
+            });
+        }
+        function remove(id) {
+            $('#delete-modal input').val(id);
+            UIkit.modal('#delete-modal').show();
+        }
+    </script>
+}
+<div class="uk-grid-collapse uk-child-width-1-1@s uk-margin-bottom" uk-grid>
+    <div class="uk-width-auto@m">
+        <ul class="uk-breadcrumb">
+            <li><a asp-action="Index" asp-controller="Admin">داشبورد</a></li>
+            <li><a asp-action="Product" asp-controller="Admin">محصولات</a></li>
+            <li><a asp-action="SpecialOffer" asp-controller="Admin">پیشنهاد شگفت انگیز</a></li>
+            <li><span>@ViewData["Title"]</span></li>
+        </ul>
+    </div>
+    <div class="uk-width-expand@m uk-flex uk-flex-left">
+        @if (Model.SpecialOfferQueueDetails.Count < 8)
+        {
+            <a class="uk-button uk-button-primary" onclick="getProducts()">افزودن</a>
+        }
+        else
+        {
+            <button class="uk-button uk-button-default" disabled>افزودن</button>
+        }
+    </div>
+</div>
+<div class="box">
+    <div class="uk-overflow-auto">
+        <table class="uk-table uk-table-hover uk-table-divider uk-table-small uk-table-middle">
+            <thead>
+                <tr>
+                    <th>ردیف</th>
+                    <th>محصول</th>
+                    <th>تخفیف شگفت انگیز</th>
+                    <th width="50">ویرایش</th>
+                    <th width="50">حذف</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.SpecialOfferQueueDetails)
+                {
+                    <tr class="uk-text-center">
+                        <td>@i</td>
+                        <td>@item.Product.Title</td>
+                        <td>@item.OffPercent %</td>
+                        <td><a class="uk-button uk-button-primary uk-button-small" onclick="edit('@item.Id')"><i class="far fa-edit"></i></a></td>
+                        <td><a class="uk-button uk-button-primary uk-button-small" onclick="remove('@item.Id')"><i class="fas fa-trash-alt"></i></a></td>
+                    </tr>
+                    i++;
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<div id="edit-modal" uk-modal="bg-close: false"></div>
+
+<div id="delete-modal" class="uk-flex-top" uk-modal>
+    <div class="uk-modal-dialog uk-modal-body uk-text-center uk-margin-auto-vertical">
+        <form id="delete-form" method="post" asp-action="DeleteSpecialOfferDetail" asp-controller="Admin">
+            <input type="hidden" name="id" />
+            <h3>آیا از حذف این مورد اطمینان دارید؟</h3>
+            <p class="uk-text-danger uk-text-bold">هشدار! این عملیات قابل بازگشت نیست</p>
+            <div class="uk-modal-footer uk-text-center">
+                <button class="uk-button uk-button-primary" onclick="$('#delete-form').submit()" type="button">بلی</button>
+                <button class="uk-button uk-button-danger uk-modal-close" type="button">خیر</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="product-modal" class="uk-modal-container" uk-modal>
+    <div class="uk-modal-dialog">
+        <div class="uk-modal-header uk-light">
+            <h2 class="uk-modal-title">محصولات</h2>
+        </div>
+        <div class="uk-modal-body">
+            <div class="uk-grid-small" uk-grid>
+                <div class="uk-width-1-1 uk-width-1-2@m">
+                    <form class="uk-search uk-search-default uk-width-1-1">
+                        <a onclick="find()" class="uk-search-icon-flip" uk-search-icon></a>
+                        <input id="search-term" autocomplete="off" class="uk-search-input uk-border-rounded" type="search" placeholder="جستجوی نام محصول...">
+                    </form>
+                </div>
+                <div class="uk-width-1-1 uk-width-1-2@m uk-flex uk-flex-left@m">
+                    <button class="uk-button uk-button-default" onclick="reset()">ریست</button>
+                </div>
+                <div><hr /></div>
+                <div class="uk-width-1-1" id="append"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="product-form"></div>

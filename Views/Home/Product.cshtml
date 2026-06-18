@@ -1,0 +1,185 @@
+﻿@model Product
+@inject Helpers.ILinkTools _linkTools
+
+@{
+    string titleLink = _linkTools.EncodePersianLink(Model.Title);
+    int galleryCount = Model.ProductGalleries.Count();
+    var pageBackground = (ProductPageBackground)ViewData["PageBackground"];
+    var sizes = Model.ProductSizes.ToList();
+    var colors = Model.ProductColors.ToList();
+    int i = 2;
+}
+@section Meta{
+    <title>قیمت، مشخصات و خرید @Model.Title @Model.Subtitle - بیوپ</title>
+    <link rel="canonical" src="https://bioop.ir/product/@Model.Id/@titleLink" />
+    <meta name="description" content="@Model.MetaDesc" />
+}
+@section Scripts{
+    <script src="~/js/product.min.js" asp-append-version="true"></script>
+    <script src="~/lib/uikit/js/components/slideshow.min.js"></script>
+    <script src="~/lib/uikit/js/components/lightbox.min.js"></script>
+}
+
+<div class="uk-cover-container">
+    <div class="uk-container">
+        <div class="prd-box">
+            <div class="uk-grid-collapse uk-grid-match uk-child-width-1-1 uk-child-width-1-2@m" data-uk-grid>
+                <div class="uk-flex-last uk-flex-first@m">
+                    <form method="post" asp-action="AddToCart" class="r uk-grid-medium uk-flex-middle uk-flex-center uk-child-width-1-1" data-uk-grid>
+                        <div>
+                            <input type="hidden" value="@Model.Id" name="id" />
+                            <h1 class="uk-h4 uk-text-bold uk-text-center uk-margin-remove">@Model.Title</h1>
+                        </div>
+                        <div>
+                            <h3 class="uk-h5 uk-text-bold uk-text-center">انتخاب رنگ</h3>
+                            <div id="color-parent" class="uk-grid-small uk-child-width-auto uk-flex-center uk-flex-middle" data-uk-grid>
+                                <input class="uk-hidden" type="radio" name="color" value="0" autocomplete="off" checked="checked" />
+                                @foreach (var item in colors.OrderBy(a => a.Title))
+                                {
+                                    <div>
+                                        <div class="prd-color" style="--bg-color: @item.Hex" data-text="@item.Title" title="@Model.Title @Model.Subtitle با رنگ @item.Title">
+                                            <input type="radio" name="color" value="@item.Id" autocomplete="off" />
+                                            <h4 class="uk-hidden">@Model.Title @Model.Subtitle با رنگ @item.Title</h4>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="uk-h5 uk-text-bold uk-text-center">انتخاب سایز</h3>
+                            <div id="size-parent" class="uk-grid-small uk-child-width-auto uk-flex-center uk-flex-middle" data-uk-grid>
+                                <input class="uk-hidden" type="radio" name="size" value="0" autocomplete="off" checked="checked" />
+                                @foreach (var item in sizes.OrderBy(a => a.Id))
+                                {
+                                    <div>
+                                        <div class="prd-size" data-text="@item.Size.Title" title="@item.Size.Title => @item.Size.Width * @item.Size.Height">
+                                            <span>@item.Size.Subtitle</span>
+                                            <input type="radio" name="size" value="@item.SizeId" autocomplete="off" />
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="uk-h5 uk-text-bold uk-text-center">قیمت</h3>
+                            <p class="uk-text-center sm">
+                                @if (Model.AvailabilityStatus)
+                                {
+                                    if (Model.Discount > 0)
+                                    {
+                                        <span class="md uk-text-bold line-through price-muted">@Model.Price.ToString("N0")</span>
+                                        <span class="off-badge uk-border-pill">@Model.Discount%</span>
+
+                                        <span class="lg uk-text-bold uk-display-block uk-margin-small-top">@((Model.Price - (Model.Price * Model.Discount / 100)).ToString("N0")) تومـان</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="lg uk-text-bold">@Model.Price.ToString("N0") تومان</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="not-available uk-border-pill color-change-2x">اتمام موجودی</span>
+                                }
+                            </p>
+                        </div>
+                        <div>
+                            <div class="uk-width-1-1">
+                                <div class="uk-grid-small uk-child-width-auto uk-flex-center" data-uk-grid>
+                                    <div>
+                                        @if (User.Identity.IsAuthenticated)
+                                        {
+                                            @await Component.InvokeAsync("ProductPage", new { section = "wish", productId = Model.Id })
+                                        }
+                                        else
+                                        {
+                                            <button class="uk-button button-default button-small uk-border-rounded" type="button" href="#warn-modal" data-uk-toggle data-uk-icon="icon: heart; ratio:1.2"></button>
+                                        }
+                                    </div>
+                                    <div>
+                                        <div class="uk-button uk-button-secondary uk-border-rounded" onclick="addToCart(@Model.Id)">
+                                            <span class="uk-visible@s">افزودن به سبد خرید</span>
+                                            <span class="uk-hidden@s">خرید<i class="uk-margin-small-right" data-uk-icon="cart"></i></span>
+                                        </div>
+                                    </div>
+                                    <div><button onclick="share(@Model.Id)" class="uk-button button-default button-small uk-border-rounded" type="button" data-uk-icon="icon: social; ratio:1.2"></button></div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="uk-flex-first uk-flex-last@m">
+                    @*uk-width-expand@m*@
+                    <div class="l">
+                        <div class="uk-position-relative" data-uk-slideshow="animation: fade; ratio: 1:1">
+
+                            <ul class="uk-slideshow-items">
+                                <li>
+                                    <img data-src="/img/product/@Model.Id/@Model.Picture" alt="@Model.Title @Model.Subtitle - 1" data-uk-cover data-uk-img="target: !.uk-slideshow-items">
+                                </li>
+                                @foreach (var item in Model.ProductGalleries.OrderBy(a => a.Id))
+                                {
+                                    <li>
+                                        <img data-src="/img/gallery/@Model.Id/@item.ImageName" alt="@Model.Title @Model.Subtitle - @i" data-uk-cover data-uk-img="target: !.uk-slideshow-items">
+                                    </li>
+                                    i++;
+                                }
+                            </ul>
+                            @{ i = 1; }
+                            <div class="uk-position-bottom-center uk-position-small">
+                                <ul class="uk-thumbnav" data-uk-lightbox="animation: fade">
+                                    <li uk-slideshow-item="0">
+                                        <a href="/img/product/@Model.Id/@Model.Picture" data-caption="1/@(galleryCount + 1)">
+                                            <img src="/img/product/@Model.Id/sm-@Model.Picture" alt="@Model.Title @Model.Subtitle thumb-0">
+                                        </a>
+                                    </li>
+                                    @foreach (var item in Model.ProductGalleries.OrderBy(a => a.Id))
+                                    {
+                                        <li uk-slideshow-item="@i">
+                                            <a href="/img/gallery/@Model.Id/@item.ImageName" data-caption="@(i + 1)/@(galleryCount + 1)">
+                                                <img src="/img/gallery/@Model.Id/sm-@item.ImageName" alt="@Model.Title @Model.Subtitle thumb-@i">
+                                            </a>
+                                        </li>
+                                        i++;
+                                    }
+                                </ul>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <img class="prd-bg" src="/img/@pageBackground.Name" alt="@pageBackground.Title" data-uk-cover tabindex="0" />
+</div>
+@if (!User.Identity.IsAuthenticated)
+{
+    <div id="warn-modal" class="uk-flex-top" data-uk-modal>
+        <div class="uk-modal-dialog uk-text-center uk-margin-auto-vertical uk-overflow-hidden radius">
+            <div class="uk-modal-body">
+                <h3>برای افزودن این محصول به لیست علاقه مندی ها، باید کاربر سایت باشید.</h3>
+            </div>
+            <div class="uk-modal-footer uk-text-center">
+                <a class="uk-button uk-button-secondary uk-border-pill" asp-action="Register" asp-controller="Profile">ثبت نام</a>
+                <a class="uk-button uk-button-primary uk-border-pill" asp-action="Login" asp-controller="Profile">ورود</a>
+            </div>
+        </div>
+    </div>
+}
+<div id="share-modal" data-uk-modal>
+    <div class="uk-modal-dialog uk-overflow-hidden radius">
+        <button class="uk-modal-close-default" type="button" data-uk-close></button>
+        <div class="uk-modal-header">
+            <h2 class="no-margin uk-h4">اشتراک گذاری @Model.Title</h2>
+        </div>
+        <div class="uk-modal-body">
+            <input class="uk-input uk-form-large uk-border-pill calibri" dir="ltr" readonly />
+        </div>
+        <div class="uk-modal-footer uk-text-center">
+            <button class="uk-button uk-button-primary uk-border-pill" onclick="copy()" type="button">کپی لینک</button>
+            <button class="uk-button uk-button-default uk-border-pill uk-modal-close" type="button">بازگشت</button>
+        </div>
+    </div>
+</div>

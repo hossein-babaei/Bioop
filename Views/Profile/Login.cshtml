@@ -1,0 +1,49 @@
+﻿@model LoginVM
+
+@{
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+}
+@section Meta{
+    <title>ورود به پنل کاربری فروشگاه اینترنتی Bioop</title>
+}
+
+<div class="orange-box">
+    <form method="post" asp-action="Login" class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+        <div>
+        <h1 class="uk-h3 uk-text-bold uk-text-center uk-light">ورود به حساب کاربری</h1>
+            <input type="hidden" name="returnUrl" value="@ViewBag.returnUrl" />
+        </div>
+        <div>
+            <div class="hb-input">
+                <input asp-for="Username" dir="ltr" maxlength="11" class="uk-border-rounded" placeholder="@Html.DisplayNameFor(a => a.Username)" />
+                <i><span class="fas fa-mobile-alt"></span></i>
+            </div>
+            <span asp-validation-for="Username"></span>
+        </div>
+        <div>
+            <div class="hb-input">
+                <input asp-for="Password" dir="ltr" class="uk-border-rounded" placeholder="@Html.DisplayNameFor(a => a.Password)" />
+                <i><span class="fas fa-lock"></span></i>
+            </div>
+            <span asp-validation-for="Password"></span>
+        </div>
+        <div>
+            <label class="uk-form-label">
+                <input class="uk-checkbox uk-border-rounded" type="checkbox" asp-for="RememberMe" value="true" checked />
+                &ensp; <span class="uk-light">@Html.DisplayNameFor(a => a.RememberMe)</span>
+            </label>
+        </div>
+        <div>
+            <div class="uk-text-center">
+                <button class="uk-button uk-button-default uk-border-rounded">ورود به حساب</button>
+            </div>
+        </div>
+        <div><hr /></div>
+        <div>
+            <div class="uk-grid-small uk-child-width-1-1 uk-light" data-uk-grid>
+                <div><p class="uk-text-light sm">کلمه عبور خود را به یاد ندارید؟  <a class="uk-button uk-button-text" asp-action="ForgotPassword">بازیابی</a> کنید.</p></div>
+                <div><p class="uk-text-light sm">حساب کاربری ندارید؟ همین حالا می توانید <a class="uk-button uk-button-text" asp-action="Register">ثبت نام</a> کنید.</p></div>
+            </div>
+        </div>
+    </form>
+</div>

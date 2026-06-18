@@ -1,0 +1,110 @@
+[
+  {
+    "outputFileName": "wwwroot/css/admin.min.css",
+    "inputFiles": [
+      "wwwroot/css/admin.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/css/admin.green.min.css",
+    "inputFiles": [
+      "wwwroot/css/admin.green.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/css/admin.grey.min.css",
+    "inputFiles": [
+      "wwwroot/css/admin.grey.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/css/admin.purple.min.css",
+    "inputFiles": [
+      "wwwroot/css/admin.purple.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/css/admin.red.min.css",
+    "inputFiles": [
+      "wwwroot/css/admin.red.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/css/admin.yellow.min.css",
+    "inputFiles": [
+      "wwwroot/css/admin.yellow.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/css/pagedlist.min.css",
+    "inputFiles": [
+      "wwwroot/css/pagedlist.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/css/font.min.css",
+    "inputFiles": [
+      "wwwroot/css/font.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/css/site.min.css",
+    "inputFiles": [
+      "wwwroot/css/site.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/lib/flipclock/flipclock.min.css",
+    "inputFiles": [
+      "wwwroot/lib/flipclock/flipclock.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/home.min.js",
+    "inputFiles": [
+      "wwwroot/js/home.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/ripple.min.js",
+    "inputFiles": [
+      "wwwroot/js/ripple.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/css/auth.min.css",
+    "inputFiles": [
+      "wwwroot/css/auth.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/auth.min.js",
+    "inputFiles": [
+      "wwwroot/js/auth.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/product.min.js",
+    "inputFiles": [
+      "wwwroot/js/product.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/css/profile.min.css",
+    "inputFiles": [
+      "wwwroot/css/profile.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/css/print.min.css",
+    "inputFiles": [
+      "wwwroot/css/print.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/catalog.min.js",
+    "inputFiles": [
+      "wwwroot/js/catalog.js"
+    ]
+  }
+]

@@ -1,0 +1,77 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    @RenderSection("Meta", required: true)
+    <partial name="_Favicon" />
+    <environment include="Development">
+        <link href="~/lib/uikit/css/uikit-rtl.css" rel="stylesheet" />
+        <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+        <script src="~/lib/uikit/js/uikit-core.js"></script>
+    </environment>
+    <environment exclude="Development">
+        <link href="~/lib/uikit/css/uikit-rtl.min.css" rel="stylesheet" />
+        <link rel="stylesheet" href="~/css/auth.min.css" asp-append-version="true" />
+        <script src="~/lib/uikit/js/uikit-core.min.js"></script>
+    </environment>
+    <link href="~/fontawesome/css/all.min.css" rel="stylesheet" />
+    @RenderSection("Links", required: false)
+</head>
+<body>
+    <div data-uk-sticky="top: 0;" class="uk-sticky uk-light">
+        <nav class="uk-navbar-container uk-container uk-container-expand uk-navbar" data-uk-navbar="align:right">
+
+            <div class="uk-navbar-right">
+                <button class="uk-navbar-toggle" data-uk-toggle="#menu" data-uk-navbar-toggle-icon></button>
+
+                <partial name="_LoginPartial" />
+
+                <a class="uk-navbar-item uk-position-relative" asp-action="Cart" asp-controller="Home" title="سبد خرید">
+                    <span class="pointer" data-uk-icon="icon: cart; ratio: 1.35"></span>
+                    @await Component.InvokeAsync("MainLayout", new { section = "Basket" })
+                </a>
+            </div>
+
+            <div class="uk-navbar-left">
+                <div class="uk-navbar-left">
+                    <a class="uk-navbar-item uk-logo" asp-action="Index" asp-controller="Home">
+                        <img src="~/img/logo.png" alt="فروشگاه اینترنتی لباس و پوشاک بیوپ" />
+                    </a>
+                </div>
+            </div>
+
+        </nav>
+    </div>
+    <main id="particles">
+        <div class="uk-container uk-container-xsmall">
+            <div class="uk-flex uk-flex-middle uk-flex-center">
+                @RenderBody()
+            </div>
+        </div>
+    </main>
+
+    <div id="menu" class="uk-modal-full" data-uk-modal>
+        @await Component.InvokeAsync("MainLayout", new { section = "MainMenu" })
+    </div>
+
+    <script src="~/lib/jquery/jquery.min.js"></script>
+    <script src="~/lib/particles/particles.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/js/auth.min.js" asp-append-version="true"></script>
+    @RenderSection("Scripts", required: false)
+    <script src="~/lib/uikit/js/uikit-icons.min.js"></script>
+    <script src="~/lib/uikit/js/components/notification.min.js"></script>
+    @if (TempData["msg"] != null)
+    {
+        string msg = (string)TempData["msg"];
+        string[] m = msg.Split('|');
+        <script>UIkit.notification({ message: '@m[0]', status: '@m[1]', pos: 'bottom-center', timeout: 15000 });</script>
+    }
+    <partial name="_Preloader" />
+</body>
+</html>

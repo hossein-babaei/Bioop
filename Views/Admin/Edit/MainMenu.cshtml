@@ -1,0 +1,41 @@
+﻿@model MainMenu
+<div class="uk-modal-dialog">
+    <div class="uk-modal-header uk-light">
+        <h2 class="uk-modal-title">ویرایش منو</h2>
+    </div>
+    <div class="uk-modal-body">
+        <form id="edit-form" asp-action="EditMainMenu" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
+            <div class="uk-grid-small uk-child-width-1-1" uk-grid>
+                <div>
+                    <label asp-for="Sort" class="uk-form-label"></label>
+                    <input asp-for="Sort" dir="ltr" class="uk-input uk-border-rounded" min="1" max="255" />
+                    <span asp-validation-for="Sort" class="uk-text-danger"></span>
+                </div>
+                <div class="uk-width-1-1">
+                    <label asp-for="Title" class="uk-form-label"></label>
+                    <input asp-for="Title" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="Title" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="Href" class="uk-form-label"></label>
+                    <input asp-for="Href" dir="ltr" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="Href" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="Status" class="uk-form-label"></label>
+                    <div class="uk-margin-small uk-grid-small uk-child-width-auto uk-grid">
+                        <label><input class="uk-radio" type="radio" name="Status" value="true" @if (Model.Status) { <text> checked</text> } /> فعال</label>
+                        <label><input class="uk-radio" type="radio" name="Status" value="false" @if (!Model.Status) { <text> checked</text> } /> غیر فعال</label>
+                    </div>
+                    <span asp-validation-for="Status" class="uk-text-danger"></span>
+                </div>
+            </div>
+        </form>
+    </div>
+    <div class="uk-modal-footer uk-text-center">
+        <button class="uk-button uk-button-primary" type="button" onclick="$('#edit-form').submit()">ثبت اطلاعات</button>
+        <button class="uk-button uk-button-danger uk-modal-close" type="button">بازگشت</button>
+    </div>
+</div>

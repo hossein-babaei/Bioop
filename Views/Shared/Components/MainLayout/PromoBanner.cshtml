@@ -1,0 +1,7 @@
+﻿@model PromoBannerVM
+@if (Model.Date >= DateTime.Now)
+{
+    <div id="promo-banner" class="uk-flex uk-flex-center uk-padding-small">
+        <p>@Model.Text <a href="@Model.Url" class="uk-button uk-button-default uk-button-small uk-border-pill">@Model.BtnText</a></p>
+    </div>
+}

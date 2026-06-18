@@ -1,0 +1,58 @@
+﻿@model ProductListVM
+@using X.PagedList
+@using X.PagedList.Mvc.Core
+
+@{
+    var data = ViewBag.data as IPagedList<ProductListVM>;
+}
+@if (data.TotalItemCount > 0)
+{
+    <div class="uk-overflow-auto">
+        <table class="uk-table uk-table-hover uk-table-divider uk-table-small uk-table-middle">
+            <thead>
+                <tr>
+                    <th width="50">کد محصول</th>
+                    <th width="50">تصویر</th>
+                    <th>عنوان</th>
+                    <th>توضیح کوتاه</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in data)
+                {
+                    <tr class="uk-text-center pointer" onclick="showForm(@item.Id)">
+                        <td>
+                            @item.Id
+                        </td>
+                        <td>
+                            <img src="/img/product/@item.Id/sm-@item.Picture" alt="تصویر @item.Id" />
+                        </td>
+                        <td class="sm">
+                            @item.Title
+                        </td>
+                        <td class="xs">
+                            @item.Subtitle
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (data.PageCount > 1)
+    {
+        <div class="uk-text-center uk-width-1-1 uk-margin-top" dir="ltr">
+            @Html.PagedListPager(data, page => Url.Action("GetProductListPartial", new { pageNumber = page, specialOfferId = ViewBag.specialOfferId, keyword = ViewBag.keyword }), X.PagedList.Mvc.Core.Common.PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "append" }))
+        </div>
+    }
+}
+else
+{
+    <div class="box">
+        <div class="uk-grid-large uk-text-center uk-child-width-1-1" uk-grid>
+            <div><i class="fas fa-4x fa-exclamation-triangle uk-text-danger"></i></div>
+            <div>
+                <h3>محصولی پیدا نشد.</h3>
+            </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,45 @@
+﻿
+@{
+    string msg = (string)ViewData["result"];
+    var result = msg.Split('|');
+}
+@section Meta{
+    <title>نتیجه پرداخت</title>
+    <meta name="robots" content="nofollow,noindex" />
+}
+<div class="uk-container">
+    <div class="item-box uk-margin-large-top uk-margin-large-bottom uk-padding">
+        <div class="uk-grid-medium uk-child-width-1-1 uk-flex-center uk-flex-middle uk-text-center" data-uk-grid data-uk-height-viewport="offset-top: true; offset-bottom: 13">
+            <div>
+                <span id="box-icon">
+                    <span class="color-change-2x uk-display-inline-block">
+                        @if (result[1] == "nok")
+                        {
+                            <img class="color-change-2x" src="/img/alert.svg" data-uk-svg />
+                        }
+                        else
+                        {
+                            <img class="color-change-2x" src="/img/order.svg" data-uk-svg />
+                        }
+                    </span>
+                </span>
+            </div>
+            <div>
+                <h3 class="no-margin color-change-2x uk-text-bold">
+                    @if (result[1] == "nok")
+                    {
+                        <span>@result[0]</span>
+                    }
+                    else
+                    {
+                        <span class="uk-display-block">سفارش شما با موفقیت پرداخت و نهایی شد. کد پیگیری: @result[0]</span>
+                        <span class="uk-display-block">برای مشاهده وضعیت سفارش خود به <a asp-action="Order" asp-controller="Profile">سفارش های من</a> در پنل کاربری خود مراجعه نمائید.</span>
+                    }
+                </h3>
+            </div>
+            <div>
+                <a asp-action="Contact" asp-controller="Home" class="uk-button button-default uk-button-large uk-border-rounded xl">تماس با ما</a>
+            </div>
+        </div>
+    </div>
+</div>

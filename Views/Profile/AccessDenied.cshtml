@@ -1,0 +1,25 @@
+﻿
+@{
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+}
+
+@section Meta{
+    <title>دسترسی</title>
+    <meta name="robots" content="noindex,nofollow" />
+}
+<div class="orange-box">
+    <div class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+        <div><h1 class="uk-h3 uk-text-bold uk-text-center uk-light">خطای دسترسی</h1></div>
+        <div>
+            <div class="uk-padding uk-text-center uk-text-success">
+                <i uk-icon="icon:ban; ratio:5"></i>
+            </div>
+        </div>
+        <div><hr /></div>
+        <div>
+            <div class="uk-grid-small uk-child-width-1-1 uk-light" data-uk-grid>
+                <div><p class="uk-text-light sm">شما به این قسمت دسترسی ندارید.</p></div>
+            </div>
+        </div>
+    </div>
+</div>

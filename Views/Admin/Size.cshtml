@@ -1,0 +1,86 @@
+﻿@model IEnumerable<Size>
+
+@{
+    ViewData["pageId"] = 13;
+    ViewData["Title"] = "تعریف سایز";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var m = new Size();
+}
+@section Scripts{ 
+    <script>
+        function edit(id) {
+            preloader();
+            $.get('@Url.Action("EditSize")', { 'id': id }, function (r) {
+                $('#edit-modal').html(r);
+            }, 'html').then(function () {
+                parseValidator('#edit-modal form');
+                preloader();
+                UIkit.modal('#edit-modal').show();
+            });
+        }
+    </script>
+}
+<div class="uk-grid-collapse uk-child-width-1-1@s uk-margin-bottom" uk-grid>
+    <div class="uk-width-auto@m">
+        <ul class="uk-breadcrumb">
+            <li><a asp-action="Index" asp-controller="Admin">داشبورد</a></li>
+            <li><a asp-action="Product" asp-controller="Admin">محصولات</a></li>
+            <li><span>@ViewData["Title"]</span></li>
+        </ul>
+    </div>
+    <div class="uk-width-expand@m uk-flex uk-flex-left">
+        <a uk-toggle="#create-modal" class="uk-button uk-button-primary">افزودن</a>
+    </div>
+</div>
+<div id="append" class="box">
+    <div class="uk-overflow-auto">
+        <table class="uk-table uk-table-hover uk-table-divider uk-table-small uk-table-middle">
+            <thead>
+                <tr>
+                    <th>@Html.DisplayNameFor(model => model.Sort)</th>
+                    <th>@Html.DisplayNameFor(model => model.Title)</th>
+                    <th>@Html.DisplayNameFor(model => model.Subtitle)</th>
+                    <th>@Html.DisplayNameFor(model => model.Width)</th>
+                    <th>@Html.DisplayNameFor(model => model.Height)</th>
+                    <th>@Html.DisplayNameFor(model => model.Status)</th>
+                    <th width="50">ویرایش</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr class="uk-text-center">
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Sort)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Title)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Subtitle)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Width)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Height)
+                        </td>
+                        <td>
+                            @if (item.Status)
+                            {
+                                <span class="uk-text-success">فعال</span>
+                            }
+                            else
+                            {
+                                <span class="uk-text-danger">غیر فعال</span>
+                            }
+                        </td>
+                        <td><a class="uk-button uk-button-primary uk-button-small" onclick="edit(@item.Id)"><i class="far fa-edit"></i></a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<div id="edit-modal" uk-modal="bg-close: false"></div>
+<partial name="~/Views/Admin/Create/Size.cshtml" model="m" />

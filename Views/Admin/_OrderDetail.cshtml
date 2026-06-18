@@ -1,0 +1,201 @@
+﻿@model Order
+@{
+    int i = 1;
+    double invoiceSum = 0;
+    if (Model.Status > 0)
+    {
+        invoiceSum = Model.OrderDetails.Sum(a => a.Count * a.Price) + Model.PostPrice.Value;
+    }
+    else
+    {
+        invoiceSum = Model.OrderDetails.Sum(a => a.Count * a.Price);
+    }
+    string orderStatus = "";
+    if (Model.Status.Equals((byte)OrderStatus.Completed))
+    {
+        orderStatus = "تحویل داده شده";
+    }
+    else if (Model.Status.Equals((byte)OrderStatus.PaymentDone))
+    {
+        orderStatus = "در صف بازبینی و تأیید";
+    }
+    else if (Model.Status.Equals((byte)OrderStatus.Proccessing))
+    {
+        orderStatus = "در حال پردازش";
+    }
+    else if (Model.Status.Equals((byte)OrderStatus.Sent))
+    {
+        orderStatus = "ارسال شده";
+    }
+    else
+    {
+        orderStatus = "سبد خرید";
+    }
+}
+<div class="uk-modal-dialog">
+    <button class="uk-modal-close-full uk-close-large uk-border-circle uk-padding-small" style="background:#f00; color:#fff; border:1px solid #fff; margin: 4px 0 0 10px" type="button" uk-close></button>
+    <div class="uk-modal-header uk-light">
+        <h2 class="uk-modal-title">جزئیات سفارش</h2>
+    </div>
+    <div class="uk-modal-body">
+        <div class="uk-grid-small uk-child-width-1-1" uk-grid>
+            <div>
+                <div class="uk-card uk-card-small uk-card-default uk-border-rounded">
+                    <div class="uk-card-header">
+                        <h3 class="uk-card-title">اقلام موجود در این سفارش <span class="xs uk-margin-small-right">تعداد کل برابر است با <span >@Model.OrderDetails.Sum(a => a.Count)</span> عدد</span></h3>
+                    </div>
+                    <div class="uk-card-body uk-padding-remove">
+                        <div class="uk-overflow-auto">
+                            <table class="uk-table uk-table-hover uk-table-divider uk-table-small uk-table-middle">
+                                <thead>
+                                    <tr>
+                                        <th width="20">ردیف</th>
+                                        <th>کالا</th>
+                                        <th>قیمت واحد</th>
+                                        <th width="50">تعداد</th>
+                                        <th>تخفیف</th>
+                                        <th>قیمت کل</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.OrderDetails)
+                                    {
+                                        double sum = item.Price * item.Count;
+                                        <tr class="uk-text-center">
+                                            <td>@i</td>
+                                            <td>@item.Product.Title</td>
+                                            <td class="uk-text-bold">
+                                                <span>@item.Price.ToString("N0")</span>
+                                                <span class="xs">تومان</span>
+                                            </td>
+                                            <td>
+                                                @item.Count
+                                            </td>
+                                            <td class="uk-text-bold uk-text-success">
+                                                <span>@item.Discount</span>
+                                                <span class="xs">درصد</span>
+                                            </td>
+                                            <td class="uk-text-bold">
+                                                <span>@(((item.Price * item.Count) - (item.Price * item.Count * item.Discount / 100)).ToString("N0"))</span>
+                                                <span class="xs">تومان</span>
+                                            </td>
+                                        </tr>
+                                        i++;
+                                    }
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @if (!string.IsNullOrEmpty(Model.UserId))
+            {
+                <div>
+                    <div class="uk-card uk-card-small uk-card-default uk-border-rounded">
+                        <div class="uk-card-header">
+                            <h3 class="uk-card-title">سفارش @Model.OrderNumber</h3>
+                        </div>
+                        <div class="uk-card-body">
+                            <div class="uk-grid-small" uk-grid>
+                                <div class="uk-width-expand" uk-leader="fill: .">سفارش دهنده: </div>
+                                <div>@Model.ApplicationUser.Firstname @Model.ApplicationUser.Lastname</div>
+                            </div>
+                            <div class="uk-grid-small" uk-grid>
+                                <div class="uk-width-expand" uk-leader="fill: .">شماره تماس سفارش دهنده: </div>
+                                <div >@Model.ApplicationUser.PhoneNumber</div>
+                            </div>
+                            <div class="uk-grid-small" uk-grid>
+                                <div class="uk-width-expand" uk-leader="fill: .">تحویل گیرنده: </div>
+                                <div>@Model.ReceiverName</div>
+                            </div>
+                            <div class="uk-grid-small" uk-grid>
+                                <div class="uk-width-expand" uk-leader="fill: .">شماره تماس تحویل گیرنده: </div>
+                                <div >@Model.PhoneNumber</div>
+                            </div>
+                            <div class="uk-margin-small-top uk-border-rounded uk-padding-small" style="border:1px dotted #ccc;">
+                                <p class="uk-margin-small-bottom">آدرس تحویل گیرنده:</p>
+                                <div ><span> استان: @Model.State &ensp; شهر: @Model.City &ensp; @Model.Address <br />کد پستی: @Model.PostalCode</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            @if (Model.Status > 0)
+            {
+                <div>
+                    <div class="uk-card uk-card-small uk-card-default uk-border-rounded">
+                        <div class="uk-card-header">
+                            <h3 class="uk-card-title">وضعیت فعلی این سفارش: @orderStatus</h3>
+                        </div>
+                        <div class="uk-card-body">
+                            @if (string.IsNullOrEmpty(Model.Address))
+                            {
+                                <div class="uk-padding uk-text-center uk-text-primary">
+                                    <i uk-icon="icon:info; ratio:3"></i>
+                                    <h3 class="uk-text-primary">این سفارش به صورت حضوری خریداری و تحویل گردیده است</h3>
+                                </div>
+                            }
+                            else
+                            {
+                                <div>
+                                    <div class="uk-padding-small">
+                                        @*<div class="uk-grid-small" uk-grid>
+                                                <div class="uk-width-expand" uk-leader="fill: .">نحوه ارسال: </div>
+                                                <div>----</div>
+                                            </div>*@
+                                        <div class="uk-grid-small" uk-grid>
+                                            <div class="uk-width-expand" uk-leader="fill: .">بارکد پستی: </div>
+                                            @if (string.IsNullOrEmpty(Model.TrackingCode))
+                                            {
+                                                <div>----</div>
+                                            }
+                                            else
+                                            {
+                                                <div >@Model.TrackingCode</div>
+                                            }
+                                        </div>
+                                        <div class="uk-grid-small" uk-grid>
+                                            <div class="uk-width-expand" uk-leader="fill: .">هزینه ارسال: </div>
+                                            <div>
+                                                @if (Model.PostPrice.HasValue)
+                                                {
+                                                    if (Model.PostPrice.Value == 0)
+                                                    {
+                                                        <div>رایگان</div>
+                                                    }
+                                                    else
+                                                    {
+                                                        <div>@Model.PostPrice.Value.ToString("N0") <span class="yekan">تومان</span></div>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <div>----</div>
+                                                }
+                                            </div>
+                                        </div>
+                                        <div class="uk-grid-small" uk-grid>
+                                            <div class="uk-width-expand" uk-leader="fill: .">مبلغ این سفارش: </div>
+                                            <div>@invoiceSum.ToString("N0") <span class="yekan">تومان</span></div>
+                                        </div>
+                                        <hr />
+                                        <div class="uk-text-center">
+                                            <p>پرداختی <span>@Model.PaymentAmount.Value.ToString("N0")</span> تومان از طریق @Model.PaymentPortal.Title با شماره پیگیری <span>@Model.RefId</span></p>
+                                            @if (invoiceSum != Model.PaymentAmount.Value)
+                                            {
+                                                <p class="no-margin">جمع کل تخفیف این خرید <span>@((invoiceSum - Model.PaymentAmount.Value).ToString("N0"))</span>  تومان</p>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="uk-modal-footer uk-text-center">
+        <button class="uk-button uk-button-danger uk-modal-close" type="button">بازگشت</button>
+    </div>
+</div>

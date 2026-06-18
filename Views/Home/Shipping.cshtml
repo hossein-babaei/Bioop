@@ -1,0 +1,180 @@
+﻿@model IEnumerable<Address>
+
+@{
+    var cart = (Order)ViewData["cart"];
+    int addId = 0;
+    if (cart.AddressId.HasValue)
+    {
+        addId = cart.AddressId.Value;
+    }
+    double postPrice = cart.PostPrice.Value;
+}
+@section Meta{
+    <title>گیرنده و آدرس</title>
+    <meta name="robots" content="nofollow,noindex" />
+}
+@section Scripts{
+    <script>
+        @if (addId > 0)
+        {
+            <text>
+        $(document).ready(function () {
+            UIkit.scroll({ offset: 100 }).scrollTo('#a-@addId.ToString()');
+        });
+            </text>
+        }
+        $('.address-block').click(function () {
+            var tag = $(this);
+            if (!tag.hasClass('active')) {
+                $('#preloader').fadeIn();
+                var id = tag.data('id');
+                $.post('@Url.Action("SetOrderAddress")', { 'id': id, 'oId': '@cart.Id' }, function (r) {
+                    UIkit.notification.closeAll();
+                    UIkit.notification({ message: r.msg, status: r.status, pos: 'bottom-center', timeout: 10000 });
+                    if (r.status == 'success') {
+                        $('.ab').removeClass('active');
+                        $('.ab').find('.tick').remove();
+                        tag.addClass('active');
+                        tag.append('<span class="tick uk-position-absolute" uk-icon="icon:check; ratio:1.5"></span>');
+                        $('#next-btn').html('<a href="/cart/checkout" class="uk-button button-default uk-border-rounded">تأیید و ادامه</a>');
+                        setTimeout(function () {
+                            UIkit.scroll({ offset: 100 }).scrollTo('#post-price-block');
+                        }, 1000);
+                    }
+                }, 'json').then(function () {
+                    $('#preloader').fadeOut();
+                });
+            }
+        });
+        UIkit.util.on('#alert-address', 'scrolled', function () {
+            UIkit.notification.closeAll();
+            UIkit.notification({ message: 'لطفا آدرس و گیرنده سفارش را انتخاب کنید.', status: 'danger', pos: 'bottom-center', timeout: 10000 });
+        });
+    </script>
+}
+<div class="uk-container">
+    <div class="uk-grid-medium uk-child-width-1-1 uk-margin-large-top uk-margin-large-bottom" data-uk-grid>
+        @if (Model.Count() == 0)
+        {
+            <div>
+                <div class="item-box uk-padding">
+                    <div class="uk-grid-medium uk-child-width-1-1 uk-flex-center uk-flex-middle uk-text-center" data-uk-grid data-uk-height-viewport="offset-top: true; offset-bottom: 13">
+                        <div>
+                            <span id="box-icon">
+                                <span class="color-change-2x uk-display-inline-block"><img class="color-change-2x" src="/img/loupe.svg" alt="بدون آدرس" data-uk-svg /></span>
+                            </span>
+                        </div>
+                        <div>
+                            <h3 class="no-margin color-change-2x uk-text-bold">شما تا کنون گیرنده و آدرسی در حساب خود اضافه نکرده اید!</h3>
+                        </div>
+                        <div>
+                            <a asp-action="Address" asp-controller="Profile" class="uk-button button-default uk-border-rounded xl">افزودن آدرس و گیرنده</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div>
+                <div class="item-box uk-padding uk-text-center orange-color no-margin">
+                    <div><span data-uk-icon="icon:warning; ratio:3"></span></div>
+                    <h4 class="orange-color">شما باید یک آدرس و گیرنده از بین آدرس های خود انتخاب نمائید.</h4>
+                    <h5 class="no-margin orange-color">دقت فرمائید که آدرس انتخابی برای این سفارش پس از پرداخت قابل ویرایش نخواهد بود. لذا برای ویرایش یا افزودن آدرس و گیرنده جدید از <a asp-action="Address" asp-controller="Profile" class="uk-button uk-button-link">پنل کاربری</a> خود استفاده نمائید.</h5>
+                </div>
+            </div>
+            <div id="adresses">
+                <div class="item-box uk-box-shadow-small uk-padding">
+                    <div class="uk-grid-medium uk-child-width-1-1 uk-light" data-uk-grid>
+                        @foreach (var item in Model)
+                        {
+                            <div>
+                                <div data-id="@item.Id" id="a-@item.Id" class="address-block ab hb-tansition uk-box-shadow-hover-medium uk-position-relative @if (addId.Equals(item.Id)) { <text>active</text> }">
+                                    @if (addId.Equals(item.Id))
+                                    {
+                                        <span class="tick uk-position-absolute" data-uk-icon="icon:check; ratio:1.5"></span>
+                                    }
+                                    <div class="uk-grid-small uk-grid-match uk-grid-divider uk-child-width-1-1" data-uk-grid>
+                                        <div class="uk-width-1-5@m uk-text-center uk-flex uk-flex-middle">
+                                            <h3 class="samim">@item.ReceiverName</h3>
+                                        </div>
+                                        <div class="uk-width-4-5@m">
+                                            <div class="footer uk-padding-small">
+                                                <div class="uk-grid-small uk-child-width-1-1 uk-grid-match" data-uk-grid>
+                                                    <div class="sm">
+                                                        <p class="uk-margin-small">استان: <span class="uk-text-primary uk-text-bold">@item.State.Name</span> &ensp; شهر: <span class="uk-text-primary uk-text-bold">@item.City.Name</span> &ensp; @item.PostalAddress</p>
+                                                        <p class="uk-margin-small">کد پستی&ensp;:&ensp;<span>@item.PostalCode</span></p>
+                                                        <p class="uk-margin-small">تلفن همراه گیرنده&ensp;:&ensp;<span>@item.PhoneNumber</span></p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        <div>
+                            <div class="address-block uk-box-shadow-hover-medium uk-position-relative active">
+                                <div id="post-price-block" class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+                                    <div>
+                                        @if (postPrice == 0)
+                                        {
+                                            <div class="uk-flex uk-flex-center uk-margin-top uk-margin-bottom">
+                                                <span id="box-icon">
+                                                    <span class="color-change-2x uk-display-inline-block"><img class="color-change-2x" src="/img/023-free-delivery.svg" alt="ارسال" data-uk-svg /></span>
+                                                </span>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="uk-flex uk-flex-center uk-margin-top uk-margin-bottom">
+                                                <span id="box-icon">
+                                                    <span class="color-change-2x uk-display-inline-block"><img class="color-change-2x" src="/img/036-shipped.svg" alt="ارسال" data-uk-svg /></span>
+                                                </span>
+                                            </div>
+                                        }
+                                    </div>
+                                    <div>
+                                        @if (postPrice == 0)
+                                        {
+                                            <div class="uk-grid-small uk-child-width-1-1" data-uk-grid>
+                                                <div class="uk-width-expand@m" data-uk-leader="fill: .">هزینه ارسال و بسته بندی از طریق پست پیشتاز</div>
+                                                <div class="uk-width-auto@m uk-text-bold">رایگان</div>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="uk-grid-small uk-child-width-1-1" data-uk-grid>
+                                                <div class="uk-width-expand@m" data-uk-leader="fill: .">هزینه ارسال و بسته بندی از طریق پست پیشتاز</div>
+                                                <div class="uk-width-auto@m"><span class="uk-text-bold">@postPrice.ToString("N0")</span> تومان</div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <div class="item-box uk-padding-small uk-box-shadow-small">
+                    <div class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+                        <div class="uk-width-1-2@m uk-text-center uk-text-right@m">
+                            <a asp-action="Cart" asp-controller="Home" class="uk-button button-secondary uk-border-rounded">بازگشت به سبد</a>
+                        </div>
+                        <div id="next-btn" class="uk-width-1-2@m uk-text-center uk-text-left@m">
+                            @if (cart.AddressId.HasValue)
+                            {
+                                <a href="/cart/checkout" class="uk-button button-default uk-border-rounded">تأیید و ادامه</a>
+                            }
+                            else
+                            {
+                                <button id="alert-address" class="uk-button button-default uk-border-rounded" href="#adresses" uk-scroll>تأیید و ادامه</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

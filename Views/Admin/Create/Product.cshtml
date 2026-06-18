@@ -1,0 +1,115 @@
+﻿@model Product
+
+@{
+    ViewData["pageId"] = 12;
+    ViewData["Title"] = "افزودن محصول جدید";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var sizeList = (List<Size>)ViewData["Size"];
+}
+@section Links{
+    <link href="~/lib/select2/select2.min.css" rel="stylesheet" />
+}
+@section Scripts {
+    <script src="~/lib/select2/select2.full.min.js"></script>
+    <script src="~/lib/ckeditor/ckeditor.js"></script>
+    <script>
+        CKEDITOR.replace('Introduction', {
+            customConfig: '/lib/ckeditor/Config.js'
+        });
+        $(document).ready(function () {
+            $('#Sizes').select2({ width: '100%' });
+        });
+        function submit() {
+            if ($('#Sizes').select2('data').length > 0) {
+                if ($('#create-form').valid() == true) {
+                    $('#create-form').submit();
+                }
+            } else {
+                UIkit.notification({ message: 'لطفا سایز های محصول را انتخاب کنید.', status: 'danger', pos: 'bottom-center', timeout: 5000 });
+            }
+        }
+    </script>
+}
+<div class="uk-grid-collapse uk-child-width-1-1@s uk-margin-bottom" uk-grid>
+    <div class="uk-width-auto@m">
+        <ul class="uk-breadcrumb">
+            <li><a asp-action="Index" asp-controller="Admin">داشبورد</a></li>
+            <li><a asp-action="Product" asp-controller="Admin">محصولات</a></li>
+            <li><span>@ViewData["Title"]</span></li>
+        </ul>
+    </div>
+    <div class="uk-width-expand@m uk-flex uk-flex-left"></div>
+</div>
+<form id="create-form" asp-action="CreateProduct" method="post">
+    <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
+    <div class="uk-grid-small uk-child-width-1-1" uk-grid>
+        <div>
+            <div class="box">
+                <div class="uk-grid-small uk-child-width-1-1@s uk-child-width-1-2@m" uk-grid>
+                    <div>
+                        <label asp-for="Title" class="uk-form-label"></label>
+                        <input asp-for="Title" class="uk-input uk-border-rounded" />
+                        <span asp-validation-for="Title" class="uk-text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Subtitle" class="uk-form-label"></label>
+                        <input asp-for="Subtitle" class="uk-input uk-border-rounded" />
+                        <span asp-validation-for="Subtitle" class="uk-text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Price" class="uk-form-label"></label>
+                        <input asp-for="Price" dir="ltr" class="uk-input uk-border-rounded" />
+                        <span asp-validation-for="Price" class="uk-text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Discount" class="uk-form-label"></label>
+                        <input asp-for="Discount" dir="ltr" min="0" class="uk-input uk-border-rounded" />
+                        <span asp-validation-for="Discount" class="uk-text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="BasketLimit" class="uk-form-label"></label>
+                        <input asp-for="BasketLimit" min="0" dir="ltr" class="uk-input uk-border-rounded" />
+                        <span asp-validation-for="BasketLimit" class="uk-text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Weight" class="uk-form-label"></label>
+                        <input asp-for="Weight" dir="ltr" class="uk-input uk-border-rounded" />
+                        <span asp-validation-for="Weight" class="uk-text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div class="box">
+                <div class="uk-grid-small uk-child-width-1-1" uk-grid>
+                    <div>
+                        <label asp-for="MetaDesc" class="uk-form-label"></label>
+                        <input asp-for="MetaDesc" class="uk-input uk-border-rounded" />
+                        <span asp-validation-for="MetaDesc" class="uk-text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div class="box">
+                <label class="uk-form-label">سایز های محصول</label>
+                <select dir="ltr" id="Sizes" name="Sizes[]" class="uk-select uk-border-rounded" multiple>
+                    @foreach (var item in sizeList)
+                    {
+                        <option value="@item.Id">@item.Title (@item.Subtitle) (@item.Width * @item.Height)</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div>
+            <div class="box">
+                <label asp-for="Introduction" class="uk-form-label"></label>
+                <textarea asp-for="Introduction" class="uk-border-rounded"></textarea>
+                <span asp-validation-for="Introduction" class="uk-text-danger"></span>
+            </div>
+        </div>
+    </div>
+</form>
+<div class="uk-text-center uk-margin-medium-top">
+    <button class="uk-button uk-button-primary" type="button" onclick="submit()">ثبت محصول</button>
+</div>

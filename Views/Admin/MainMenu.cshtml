@@ -1,0 +1,77 @@
+﻿@model IEnumerable<MainMenu>
+
+@{
+    ViewData["pageId"] = 15;
+    ViewData["Title"] = "منوی اصلی";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var m = new MainMenu();
+}
+@section Scripts{
+    <script>
+        function edit(id) {
+            preloader();
+            $.get('@Url.Action("EditMainMenu")', { 'id': id }, function (r) {
+                $('#edit-modal').html(r);
+            }, 'html').then(function () {
+                parseValidator('#edit-modal form');
+                preloader();
+                UIkit.modal('#edit-modal').show();
+            });
+        }
+    </script>
+}
+<div class="uk-grid-collapse uk-child-width-1-1@s uk-margin-bottom" uk-grid>
+    <div class="uk-width-auto@m">
+        <ul class="uk-breadcrumb">
+            <li><a asp-action="Index" asp-controller="Admin">داشبورد</a></li>
+            <li><span>@ViewData["Title"]</span></li>
+        </ul>
+    </div>
+    <div class="uk-width-expand@m uk-flex uk-flex-left">
+        <a uk-toggle="#create-modal" class="uk-button uk-button-primary">افزودن</a>
+    </div>
+</div>
+<div id="append" class="box">
+    <div class="uk-overflow-auto">
+        <table class="uk-table uk-table-hover uk-table-divider uk-table-small uk-table-middle">
+            <thead>
+                <tr>
+                    <th>@Html.DisplayNameFor(model => model.Sort)</th>
+                    <th>@Html.DisplayNameFor(model => model.Title)</th>
+                    <th>@Html.DisplayNameFor(model => model.Href)</th>
+                    <th>@Html.DisplayNameFor(model => model.Status)</th>
+                    <th width="50">ویرایش</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr class="uk-text-center">
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Sort)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Title)
+                        </td>
+                        <td class="uk-table-link">
+                            <a href="@item.Href" target="_blank">مشاهده</a>
+                        </td>
+                        <td>
+                            @if (item.Status)
+                            {
+                                <span class="uk-text-success">فعال</span>
+                            }
+                            else
+                            {
+                                <span class="uk-text-danger">غیر فعال</span>
+                            }
+                        </td>
+                        <td><a class="uk-button uk-button-primary uk-button-small" onclick="edit(@item.Id)"><i class="far fa-edit"></i></a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<div id="edit-modal" uk-modal="bg-close: false"></div>
+<partial name="~/Views/Admin/Create/MainMenu.cshtml" model="m" />

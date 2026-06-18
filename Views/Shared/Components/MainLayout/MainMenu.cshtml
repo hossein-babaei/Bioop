@@ -1,0 +1,13 @@
+﻿@model List<MainMenu>
+
+<div class="uk-modal-dialog uk-light">
+    <button class="uk-modal-close-full uk-close-large" type="button" uk-close></button>
+    <div class="uk-flex uk-flex-middle uk-flex-center uk-overflow-hidden" data-uk-height-viewport>
+        <ul>
+            @foreach (var item in Model)
+            {
+                <li data-text="@item.Title"><a href="@item.Href">@item.Title</a></li>
+            }
+        </ul>
+    </div>
+</div>
